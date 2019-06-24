@@ -7,7 +7,7 @@
 14101398 - Thary Correia<br/>
 
 ## Papeis no Desenvolvimento
-Houve 3 encontros com **todos** os membros participando do desenvolvimento da primeira parte do trabalho.
+Houve 3 encontros com **todos** os membros participando do desenvolvimento da segunda parte do trabalho.
 
 
 ## Alterações que foram realizadas sobre o projeto sugerido nos capítulos 4 e 5 de Delamaro (2004)
