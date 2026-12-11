@@ -61,71 +61,75 @@ public interface langXConstants {
   /** RegularExpression Id. */
   int short_constant = 36;
   /** RegularExpression Id. */
-  int float_constant = 37;
+  int byte_constant = 37;
   /** RegularExpression Id. */
-  int string_constant = 38;
+  int float_constant = 38;
   /** RegularExpression Id. */
-  int null_constant = 39;
+  int string_constant = 39;
   /** RegularExpression Id. */
-  int IDENT = 40;
+  int null_constant = 40;
   /** RegularExpression Id. */
-  int LETTER = 41;
+  int IDENT = 41;
   /** RegularExpression Id. */
-  int DIGIT = 42;
+  int LETTER = 42;
   /** RegularExpression Id. */
-  int LPAREN = 43;
+  int DIGIT = 43;
   /** RegularExpression Id. */
-  int RPAREN = 44;
+  int LPAREN = 44;
   /** RegularExpression Id. */
-  int LBRACE = 45;
+  int RPAREN = 45;
   /** RegularExpression Id. */
-  int RBRACE = 46;
+  int LBRACE = 46;
   /** RegularExpression Id. */
-  int LBRACKET = 47;
+  int RBRACE = 47;
   /** RegularExpression Id. */
-  int RBRACKET = 48;
+  int LBRACKET = 48;
   /** RegularExpression Id. */
-  int SEMICOLON = 49;
+  int RBRACKET = 49;
   /** RegularExpression Id. */
-  int COMMA = 50;
+  int SEMICOLON = 50;
   /** RegularExpression Id. */
-  int DOT = 51;
+  int COMMA = 51;
   /** RegularExpression Id. */
-  int ASSIGN = 52;
+  int DOT = 52;
   /** RegularExpression Id. */
-  int GT = 53;
+  int ASSIGN = 53;
   /** RegularExpression Id. */
-  int LT = 54;
+  int GT = 54;
   /** RegularExpression Id. */
-  int EQ = 55;
+  int LT = 55;
   /** RegularExpression Id. */
-  int LE = 56;
+  int EQ = 56;
   /** RegularExpression Id. */
-  int GE = 57;
+  int LE = 57;
   /** RegularExpression Id. */
-  int NEQ = 58;
+  int GE = 58;
   /** RegularExpression Id. */
-  int PLUS = 59;
+  int NEQ = 59;
   /** RegularExpression Id. */
-  int MINUS = 60;
+  int PLUS = 60;
   /** RegularExpression Id. */
-  int STAR = 61;
+  int MINUS = 61;
   /** RegularExpression Id. */
-  int SLASH = 62;
+  int STAR = 62;
   /** RegularExpression Id. */
-  int REM = 63;
+  int SLASH = 63;
   /** RegularExpression Id. */
-  int AND = 64;
+  int REM = 64;
   /** RegularExpression Id. */
-  int OR = 65;
+  int AND = 65;
   /** RegularExpression Id. */
-  int XOR = 66;
+  int OR = 66;
   /** RegularExpression Id. */
-  int NOT = 67;
+  int XOR = 67;
   /** RegularExpression Id. */
-  int INVALID_LEXICAL = 68;
+  int NOT = 68;
   /** RegularExpression Id. */
-  int INVALID_CONST = 69;
+  int INVALID_LEXICAL = 69;
+  /** RegularExpression Id. */
+  int INVALID_OPERATOR = 70;
+  /** RegularExpression Id. */
+  int INVALID_CONST = 71;
 
   /** Lexical state. */
   int DEFAULT = 0;
@@ -173,6 +177,7 @@ public interface langXConstants {
     "<int_constant>",
     "<long_constant>",
     "<short_constant>",
+    "<byte_constant>",
     "<float_constant>",
     "<string_constant>",
     "\"null\"",
@@ -205,6 +210,7 @@ public interface langXConstants {
     "\"^\"",
     "\"!\"",
     "<INVALID_LEXICAL>",
+    "<INVALID_OPERATOR>",
     "<INVALID_CONST>",
   };
 

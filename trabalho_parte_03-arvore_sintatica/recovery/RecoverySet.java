@@ -4,27 +4,27 @@ import parser.*;
 import java.util.*;  // hashset
 
 
-public class RecoverySet extends HashSet {
+public class RecoverySet extends HashSet<Integer> {
     public RecoverySet()
-    // cria conjunto vazio 
+    // cria conjunto vazio
     {
         super();
     }
 
     public RecoverySet(int t)
-    // cria conjunto com 1 tipo de token 
+    // cria conjunto com 1 tipo de token
     {
-        this.add(new Integer(t));
+        this.add(t);
     }
 
     public boolean contains(int t)
     // verifica se token pertence ao conjunto
     {
-        return super.contains(new Integer(t));
+        return super.contains(t);
     }
 
     public RecoverySet union(RecoverySet s)
-    // faz a uni?o de dois conjuntos
+    // faz a união de dois conjuntos
     {
         RecoverySet t = null;
 
@@ -42,19 +42,16 @@ public class RecoverySet extends HashSet {
     public RecoverySet remove(int n) // retira 1 elemento do conjunto
     {
         RecoverySet t = (RecoverySet) this.clone();
-        t.remove(new Integer(n));
+        t.remove(Integer.valueOf(n));
 
         return t; // retorna um novo conjunto, sem 1 dos elementos
     }
 
     // cria string descrevendo os tokens que pertencem ao conjunto
     public String toString() {
-        Iterator it = this.iterator();
         String s = "";
-        int k;
 
-        while (it.hasNext()) {
-            k = ((Integer) it.next()).intValue();
+        for (int k : this) {
             s += (langX.im(k) + " ");
         }
 

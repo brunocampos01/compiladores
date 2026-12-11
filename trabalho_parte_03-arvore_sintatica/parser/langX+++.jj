@@ -17,6 +17,7 @@ options {
   STATIC = false;
   OUTPUT_DIRECTORY = "parser";
   DEBUG_LOOKAHEAD = true;
+  COMMON_TOKEN_ACTION = true;  // usado para detectar comentário não fechado no EOF
 }
 
 
@@ -33,6 +34,8 @@ PARSER_BEGIN(langX)
 
     public class langX {
         final static String Version = "X+++ Compiler - Version 1.0";
+        final static String Usage = "Usage is: java parser.langX [-debug_AS] " +
+                                    "[-debug_recovery] [-print_tree] inputfile";
         int contParseError = 0;     // contador de erros sintáticos
         boolean debug_recovery;     // controla verbose de recuperação de erros
         Token lastError = null;
@@ -49,6 +52,10 @@ PARSER_BEGIN(langX)
             boolean ms = false;
 
             System.out.println(Version);
+            if (args.length == 0) {  // sem arquivo de entrada
+                System.out.println(Usage);
+                return;
+            }
             // lê os parâmetros passados para o compilador
             for (i = 0; i < args.length - 1; i++) {
                 if (args[i].equals("-debug_AS") )
@@ -60,8 +67,7 @@ PARSER_BEGIN(langX)
                 if (args[i].equals("-print_tree") )
                     print_tree = true;
                 else {
-                    System.out.println("Usage is: java langX [-debug_AS] " +
-                     "[-debug_recovery]  [-print_tree] inputfile");  //PARTE 03
+                    System.out.println(Usage);  //PARTE 03
                     System.exit(0);
                 }
             }
@@ -89,6 +95,9 @@ PARSER_BEGIN(langX)
                 root = parser.program();   // chama o método que faz a análise (PARTE 03)
             } catch (ParseEOFException e) {
                 System.err.println(e.getMessage());
+            } catch (ParseException e) {  // erro fora de qualquer classe (ex.: início inválido)
+                System.out.println(e.getMessage());
+                parser.contParseError++;
             }
             finally {
                 System.out.println(parser.token_source.foundLexError() + " Lexical Errors found");
@@ -168,9 +177,21 @@ SECTION 3 - TOKENS
 ******************/
 TOKEN_MGR_DECLS : {
     int countLexError = 0;
+    int commentStartLine = 0;           // linha onde começou o último comentário /*
+    boolean commentErrorReported = false;
 
     public int foundLexError() {
        return countLexError;
+    }
+
+    // chamado para cada token (COMMON_TOKEN_ACTION): detecta comentário /* não fechado no EOF
+    void CommonTokenAction(Token t) {
+        if (t.kind == EOF && curLexState == multilinecomment && !commentErrorReported) {
+            System.err.println("Line " + commentStartLine +
+                               " - Comment not closed before end of file");
+            countLexError++;
+            commentErrorReported = true;
+        }
     }
 }
 
@@ -186,7 +207,7 @@ SKIP : {
 }
 
 SKIP : {
-    "/*" : multilinecomment
+    "/*" { commentStartLine = input_stream.getBeginLine(); } : multilinecomment
 }
 
 SKIP : {
@@ -235,19 +256,23 @@ TOKEN : {
 
 TOKEN : {
       < int_constant:(  // numeros decimais, octais, hexadecimais ou binarios
-                      (["0"-"9"] (["0"-"9"])* ) |
-                      (["0"-"7"] (["0"-"7"])* ["o", "O"] ) |
-                      (["0"-"9"] (["0"-"7","A"-"F","a"-"f"])* ["h", "H"] ) |
-                      (["0"-"1"] (["0"-"1"])* ["b", "B"])
+                      ((["0"-"9"])+ ) |                                     // 123
+                      ((["0"-"7"])+ ["o", "O"] ) |                           // 17o
+                      (["0"-"9"] (["0"-"9","A"-"F","a"-"f"])* ["h", "H"] ) | // 0FFh
+                      ((["0"-"1"])+ ["b", "B"])                              // 101b
                      ) >
-    | < long_constant:(  // numeros long
-                        (["0"-"9"] (["0"-"9"])*"F")
+    | < long_constant:(  // numeros long: sufixo L
+                        (["0"-"9"])+ ["l", "L"]
                       ) >
-    | < short_constant:(  // numeros short
-                         (["0"-"9"] (["0"-"9"])* )
+    | < short_constant:(  // numeros short: sufixo S
+                         (["0"-"9"])+ ["s", "S"]
                        ) >
-    | < float_constant:(   // numeros com ponto flutuante
-                         (["0"-"9"])+ "." (["0"-"9"])*
+    | < byte_constant:(  // numeros byte: sufixo Y
+                        (["0"-"9"])+ ["y", "Y"]
+                      ) >
+    | < float_constant:(   // numeros com ponto flutuante: 1.5, 1., 1.5F ou 10F
+                         ((["0"-"9"])+ "." (["0"-"9"])* (["f", "F"])?) |
+                         ((["0"-"9"])+ ["f", "F"])
                        ) >
     | < string_constant:   // constante string como "abcd bcda"
                          "\""( ~["\"","\n","\r"])* "\"" >
@@ -322,6 +347,9 @@ SPECIAL_TOKEN : {
       "*",
       "/",
       "%",
+      "&",
+      "|",
+      "^",
       " ",
       "\t",
       "\n",
@@ -333,11 +361,22 @@ SPECIAL_TOKEN : {
                                " - Invalid string found: " + image);
         countLexError++;
    }
-    | <INVALID_CONST:
-        "\"" (~ ["\n","\r","\""])* ["\n","\r"]>
+    | <INVALID_OPERATOR: "&" | "|">  // "&" ou "|" isolados (os operadores são && e ||)
    {
         System.err.println("Line " + input_stream.getEndLine() +
+                               " - Invalid string found: " + image);
+        countLexError++;
+   }
+    | <INVALID_CONST:  // string não fechada: termina em \n ou no fim do arquivo
+        "\"" (~ ["\n","\r","\""])* (["\n","\r"])?>
+   {
+        String s = image.toString();
+        if (s.endsWith("\n") || s.endsWith("\r"))
+            System.err.println("Line " + input_stream.getEndLine() +
                                " - String constant has a \\n: " + image);
+        else
+            System.err.println("Line " + input_stream.getEndLine() +
+                               " - String constant not closed before end of file: " + image);
         countLexError++;
    }
 
@@ -412,7 +451,11 @@ ClassBodyNode classbody(RecoverySet g) throws ParseEOFException : {
     try {
         t = <LBRACE>
         [c = classlist(f5)]
-        (LOOKAHEAD(3) vd = vardecl(f2) <SEMICOLON>
+        // é declaração de variável se, depois do tipo e do nome (e de eventuais []),
+        // vier ";", "," ou "=". Se vier "(", é um método.
+        (LOOKAHEAD(modifiers() typeToken() <IDENT> (<LBRACKET> <RBRACKET>)*
+                   (<SEMICOLON> | <COMMA> | <ASSIGN>))
+            vd = vardecl(f2) <SEMICOLON>
             { if ( v == null)
                 v = new ListNode(vd);
             else
@@ -442,31 +485,64 @@ ClassBodyNode classbody(RecoverySet g) throws ParseEOFException : {
 }
 
 
+// Qualificadores: FINAL e um qualificador de acesso, em qualquer ordem, ambos opcionais.
+void modifiers() : {} {
+    [
+        <FINAL> [ <PUBLIC> | <PRIVATE> | <PROTECTED> ]
+      | ( <PUBLIC> | <PRIVATE> | <PROTECTED> ) [ <FINAL> ]
+    ]
+}
+
+
+// Tipo de uma variável, parâmetro, método ou array.
+Token typeToken() : {
+    Token t;
+}
+{
+    ( t = <INT>
+    | t = <STRING>
+    | t = <BYTE>
+    | t = <SHORT>
+    | t = <LONG>
+    | t = <FLOAT>
+    | t = <IDENT> )
+    { return t; }
+}
+
+
+// Valor inicial de uma variável: expressão ou alocação (new).
+ExpreNode varinit() throws ParseEOFException : {
+    ExpreNode e;
+}
+{
+    ( e = alocexpression(null) | e = expression(null) )
+    { return e; }
+}
+
+
 // parte 03
 // adicionado tokens de: tipagem de variável, tipo de acesso, atribuição e o token final.
+// Cada variável pode ter dimensões ([]) e valor inicial (= expressão).
 VarDeclNode vardecl(RecoverySet g) throws ParseEOFException :
 {
     Token t1 = null, t2;
     int k = 0;
     ListNode l = null;
+    ExpreNode init = null;
 }
 {
     try {
-            [<FINAL>]   // variavel pode ser ou não FINAL
-            [ <PUBLIC> | <PRIVATE> | <PROTECTED> ]
-            ( t1 = <INT>
-            | t1 = <STRING>
-            | t1 = <BYTE>
-            | t1 = <SHORT>
-            | t1 = <LONG>
-            | t1 = <FLOAT>
-            | t1 = <IDENT> )
-            t2 = <IDENT> ( [<ASSIGN> factor()] )
-            { l = new ListNode(new VarNode(t2, k)); }
-            (<COMMA> { k = 0; }  t2 = <IDENT> ( <LBRACKET> <RBRACKET> { k++; })*
-            { l.add(new VarNode(t2, k)); }
-    )*
-    { return new VarDeclNode(t1, l); }
+        modifiers()
+        t1 = typeToken()
+        t2 = <IDENT> ( <LBRACKET> <RBRACKET> { k++; } )*
+        [ <ASSIGN> init = varinit() ]
+        { l = new ListNode(new VarNode(t2, k, init)); }
+        (<COMMA> { k = 0; init = null; }
+            t2 = <IDENT> ( <LBRACKET> <RBRACKET> { k++; } )*
+            [ <ASSIGN> init = varinit() ]
+            { l.add(new VarNode(t2, k, init)); }
+        )*
+        { return new VarDeclNode(t1, l); }
     } catch (ParseException e) {
         consumeUntil(g, e, "vardecl");
         return new VarDeclNode(t1, l);
@@ -500,14 +576,8 @@ MethodDeclNode methoddecl(RecoverySet g) throws ParseEOFException : {
 }
 {
     try {
-        [ <PUBLIC> | <PRIVATE> | <PROTECTED> ]
-        ( t1 = <INT>
-        | t1 = <STRING>
-        | t1 = <BYTE>
-        | t1 = <SHORT>
-        | t1 = <LONG>
-        | t1 = <FLOAT>
-        | t1 = <IDENT> )
+        modifiers()
+        t1 = typeToken()
         (<LBRACKET> <RBRACKET> { k++; } )*
         t2 = <IDENT> m = methodbody(g)
         { return new MethodDeclNode(t1, k, t2, m); }
@@ -538,7 +608,7 @@ MethodBodyNode methodbody(RecoverySet g) throws ParseEOFException : {
 
 
 // Trabalho - parte 03
-// Add métodos de acesso e tipagem.
+// Add métodos de acesso e tipagem. Todos os parâmetros aceitam os mesmos qualificadores.
 ListNode paramlist(RecoverySet g) throws ParseEOFException : {
     ListNode p = null, q = null;
     int k = 0;
@@ -548,31 +618,22 @@ ListNode paramlist(RecoverySet g) throws ParseEOFException : {
 {
     try {
         [
-            [ <PUBLIC> | <PRIVATE> | <PROTECTED> ]
-            ( t1 = <INT>
-            | t1 = <STRING>
-            | t1 = <BYTE>
-            | t1 = <SHORT>
-            | t1 = <LONG>
-            | t1 = <FLOAT>
-            | t1 = <IDENT> ) t2 = <IDENT>
+            modifiers()
+            t1 = typeToken() t2 = <IDENT>
             (<LBRACKET> <RBRACKET> { k++; } )*
             {
                 q = new ListNode(new VarNode(t2, k));
                 p = new ListNode(new VarDeclNode(t1, q));
             }
-            (<COMMA> {k = 0;}   ( t1 = <INT>
-                                | t1 = <STRING>
-                                | t1 = <BYTE>
-                                | t1 = <SHORT>
-                                | t1 = <LONG>
-                                | t1 = <FLOAT>
-                                | t1 = <IDENT> )
-            t2= <IDENT> (<LBRACKET> <RBRACKET> {k ++;} )* {
-                q = new ListNode(new VarNode(t2, k));
-                p.add(new VarDeclNode(t1, q));
-            }
-        )*
+            (<COMMA> {k = 0;}
+                modifiers()
+                t1 = typeToken()
+                t2 = <IDENT> (<LBRACKET> <RBRACKET> {k ++;} )*
+                {
+                    q = new ListNode(new VarNode(t2, k));
+                    p.add(new VarDeclNode(t1, q));
+                }
+            )*
        ] { return p;}
     } catch (ParseException e) {
         consumeUntil(g, e, "paramlist");
@@ -789,20 +850,13 @@ ExpreNode alocexpression(RecoverySet g) throws ParseEOFException : {
     t1 = <NEW>
     (LOOKAHEAD(2) t2 = <IDENT> <LPAREN> l = arglist(f1) <RPAREN>
          { e1 = new NewObjectNode(t1, t2, l); }
-        |   ( t2 = <INT>
-            | t2 = <STRING>
-            | t2 = <BYTE>
-            | t2 = <SHORT>
-            | t2 = <LONG>
-            | t2 = <FLOAT>
-            | t2 = <IDENT> )
-
+        | t2 = typeToken()
       (<LBRACKET> e2 = expression(f2) <RBRACKET>
       {
         if ( l == null )
             l = new ListNode(e2);
         else
-                   l.add(e2);
+            l.add(e2);
       }
       )+
           { e1 = new NewArrayNode(t1, t2, l); }
@@ -810,23 +864,66 @@ ExpreNode alocexpression(RecoverySet g) throws ParseEOFException : {
     { return e1; }
 }
 
+/*
+ Precedência dos operadores (da menor para a maior), como em Java:
+     ||   ->  ^   ->  &&   ->  relacionais (< > <= >= == !=)
+     ->  + -   ->  * / %   ->  unários (+ - !)
+*/
 ExpreNode expression(RecoverySet g) throws ParseEOFException : {
-    ExpreNode e1 = null, e2 = null;
-    Token t = null;
+    ExpreNode e1 = null;
 }
 {
     try {
-        e1 = numexpr()
-        [
-          ( t = <LT> | t = <GT> | t = <LE> | t = <GE> | t = <EQ> | t = <NEQ>)
-          e2 = numexpr()
-            { e1 = new RelationalNode(t, e1, e2); }
-        ]
+        e1 = orexpr()
         { return e1; }
     } catch (ParseException e) {
        consumeUntil(g, e, "expression");
-       return new RelationalNode(t, e1, e2);
+       return e1;
     }
+}
+
+ExpreNode orexpr() throws ParseEOFException : {
+    ExpreNode e1 = null, e2;
+    Token t;
+}
+{
+    e1 = xorexpr()
+    ( t = <OR> e2 = xorexpr() { e1 = new LogicalNode(t, e1, e2); } )*
+    { return e1; }
+}
+
+ExpreNode xorexpr() throws ParseEOFException : {
+    ExpreNode e1 = null, e2;
+    Token t;
+}
+{
+    e1 = andexpr()
+    ( t = <XOR> e2 = andexpr() { e1 = new LogicalNode(t, e1, e2); } )*
+    { return e1; }
+}
+
+ExpreNode andexpr() throws ParseEOFException : {
+    ExpreNode e1 = null, e2;
+    Token t;
+}
+{
+    e1 = relexpr()
+    ( t = <AND> e2 = relexpr() { e1 = new LogicalNode(t, e1, e2); } )*
+    { return e1; }
+}
+
+ExpreNode relexpr() throws ParseEOFException : {
+    ExpreNode e1 = null, e2;
+    Token t = null;
+}
+{
+    e1 = numexpr()
+    [
+      ( t = <LT> | t = <GT> | t = <LE> | t = <GE> | t = <EQ> | t = <NEQ>)
+      e2 = numexpr()
+        { e1 = new RelationalNode(t, e1, e2); }
+    ]
+    { return e1; }
 }
 
 ExpreNode numexpr() throws ParseEOFException : {
@@ -834,30 +931,25 @@ ExpreNode numexpr() throws ParseEOFException : {
     Token t;
 }
 {
-    e1 = logicalOp()
+    e1 = term()
     (
-        (t = <PLUS>
-        | t = <MINUS>
-        | t = <STAR>
-        | t = <SLASH>
-        | t = <REM>)
-        e2 = logicalOp()
+        (t = <PLUS> | t = <MINUS>)
+        e2 = term()
         { e1 = new AddNode(t, e1, e2); }
     )*
     {return e1; }
 }
 
-
-ExpreNode logicalOp() throws ParseEOFException : {
+ExpreNode term() throws ParseEOFException : {
     ExpreNode e1 = null, e2;
     Token t;
 }
 {
     e1 = unaryexpr()
     (
-       ( t = <OR> | t = <AND> | t = <XOR>)
-       e2 = unaryexpr()
-         { e1 = new MultNode(t, e1, e2); }
+        (t = <STAR> | t = <SLASH> | t = <REM>)
+        e2 = unaryexpr()
+        { e1 = new MultNode(t, e1, e2); }
     )*
     { return e1; }
 }
@@ -887,6 +979,7 @@ ExpreNode factor() throws ParseEOFException : {
         | t = <null_constant> { e = new NullConstNode(t); }
         | t = <long_constant> { e = new LongConstNode(t); }
         | t = <short_constant> { e = new ShortConstNode(t); }
+        | t = <byte_constant> { e = new ByteConstNode(t); }
         | t = <float_constant> { e = new FloatConstNode(t); }
         | e = lvalue(null)
         | <LPAREN> e = expression(null) <RPAREN>

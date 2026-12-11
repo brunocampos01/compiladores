@@ -12,29 +12,34 @@ public class First { //implementa os conjuntos first p/ alguns n.terminais
     static public final RecoverySet statlist = new RecoverySet();
     static public final RecoverySet program = classlist;
 
+    // tokens que podem iniciar um tipo ou um qualificador
+    static private final int[] typesAndModifiers = {
+        langXConstants.INT, langXConstants.STRING, langXConstants.BYTE,
+        langXConstants.SHORT, langXConstants.LONG, langXConstants.FLOAT,
+        langXConstants.IDENT, langXConstants.FINAL, langXConstants.PUBLIC,
+        langXConstants.PRIVATE, langXConstants.PROTECTED
+    };
+
     static {
-        methoddecl.add(new Integer(langXConstants.INT));
-        methoddecl.add(new Integer(langXConstants.STRING));
-        methoddecl.add(new Integer(langXConstants.IDENT));
+        for (int t : typesAndModifiers) {
+            methoddecl.add(t);
+            vardecl.add(t);
+        }
 
-        vardecl.add(new Integer(langXConstants.INT));
-        vardecl.add(new Integer(langXConstants.STRING));
-        vardecl.add(new Integer(langXConstants.IDENT));
+        classlist.add(langXConstants.CLASS);
 
-        classlist.add(new Integer(langXConstants.CLASS));
-
-        constructdecl.add(new Integer(langXConstants.CONSTRUCTOR));
+        constructdecl.add(langXConstants.CONSTRUCTOR);
 
         statlist.addAll(vardecl);
-        statlist.add(new Integer(langXConstants.IDENT)); // first do atribstat
-        statlist.add(new Integer(langXConstants.PRINT));
-        statlist.add(new Integer(langXConstants.READ));
-        statlist.add(new Integer(langXConstants.RETURN));
-        statlist.add(new Integer(langXConstants.SUPER));
-        statlist.add(new Integer(langXConstants.IF));
-        statlist.add(new Integer(langXConstants.FOR));
-        statlist.add(new Integer(langXConstants.LBRACE));
-        statlist.add(new Integer(langXConstants.BREAK));
-        statlist.add(new Integer(langXConstants.SEMICOLON));
+        statlist.add(langXConstants.IDENT); // first do atribstat
+        statlist.add(langXConstants.PRINT);
+        statlist.add(langXConstants.READ);
+        statlist.add(langXConstants.RETURN);
+        statlist.add(langXConstants.SUPER);
+        statlist.add(langXConstants.IF);
+        statlist.add(langXConstants.FOR);
+        statlist.add(langXConstants.LBRACE);
+        statlist.add(langXConstants.BREAK);
+        statlist.add(langXConstants.SEMICOLON);
     }
 }

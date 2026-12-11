@@ -646,6 +646,29 @@ public class PrintTree {
         printExpreNode(x.expr2);
     }
 
+    // ------------------- Operação lógica (&&, ||, ^) --------------------
+    public void numberLogicalNode(LogicalNode x) {
+        if (x == null) {
+            return;
+        }
+
+        x.number = kk++;
+        numberExpreNode(x.expr1);
+        numberExpreNode(x.expr2);
+    }
+
+    public void printLogicalNode(LogicalNode x) {
+        if (x == null) {
+            return;
+        }
+
+        System.out.println();
+        System.out.print(x.number + ": LogicalNode ===> " + x.expr1.number + " " +
+                x.position.image + " " + x.expr2.number);
+        printExpreNode(x.expr1);
+        printExpreNode(x.expr2);
+    }
+
     // ---------------------- Multiplicação ou divisão --------------------
     public void numberMultNode(MultNode x) {
         if (x == null) {
@@ -835,6 +858,7 @@ public class PrintTree {
         }
 
         x.number = kk++;
+        numberExpreNode(x.init);  // valor inicial da declaração, se houver
     }
 
     public void printVarNode(VarNode x) {
@@ -843,8 +867,11 @@ public class PrintTree {
         }
 
         System.out.println();
+        String dims = (x.dim == 0) ? "" : ("[" + x.dim + "]");
+        String init = (x.init == null) ? "" : ("= " + x.init.number);
         System.out.print(x.number + ": VarNode ===> " + x.position.image + " " +
-                ((x.dim == 0) ? "" : ("[" + x.dim + "]")));
+                dims + ((dims.isEmpty() || init.isEmpty()) ? "" : " ") + init);
+        printExpreNode(x.init);
     }
 
     // ---------------------------- Chamada de método ------------------------
@@ -927,6 +954,8 @@ public class PrintTree {
             printAddNode((AddNode) x);
         } else if (x instanceof MultNode) {
             printMultNode((MultNode) x);
+        } else if (x instanceof LogicalNode) {
+            printLogicalNode((LogicalNode) x);
         } else if (x instanceof UnaryNode) {
             printUnaryNode((UnaryNode) x);
         } else if (x instanceof CallNode) {
@@ -967,6 +996,8 @@ public class PrintTree {
             numberAddNode((AddNode) x);
         } else if (x instanceof MultNode) {
             numberMultNode((MultNode) x);
+        } else if (x instanceof LogicalNode) {
+            numberLogicalNode((LogicalNode) x);
         } else if (x instanceof UnaryNode) {
             numberUnaryNode((UnaryNode) x);
         } else if (x instanceof CallNode) {

@@ -15,6 +15,7 @@ options {
   STATIC = false;
   OUTPUT_DIRECTORY = "parser";
   DEBUG_LOOKAHEAD = true;
+  COMMON_TOKEN_ACTION = true;  // usado para detectar comentário não fechado no EOF
 }
 
 
@@ -30,6 +31,8 @@ PARSER_BEGIN(langX)
 
     public class langX {
         final static String Version = "X+++ Compiler - Version 1.0";
+        final static String Usage = "Usage is: java parser.langX [-debug_AS] " +
+                                    "[-debug_recovery] inputfile";
         int contParseError = 0;     // contador de erros sintáticos
         boolean debug_recovery;     // controla verbose de recuperação de erros
         Token lastError = null;
@@ -45,6 +48,10 @@ PARSER_BEGIN(langX)
             boolean ms = false;
 
             System.out.println(Version);
+            if (args.length == 0) {  // sem arquivo de entrada
+                System.out.println(Usage);
+                return;
+            }
             // lê os parâmetros passados para o compilador
             for (i = 0; i < args.length - 1; i++) {
                 if (args[i].equals("-debug_AS") )
@@ -53,8 +60,7 @@ PARSER_BEGIN(langX)
                 if (args[i].equals("-debug_recovery") )
                     debug_recovery = true;
                 else {
-                    System.out.println("Usage is: java langX [-debug_AS] " +
-                     "[-debug_recovery] inputfile");
+                    System.out.println(Usage);
                     System.exit(0);
                 }
             }
@@ -83,6 +89,9 @@ PARSER_BEGIN(langX)
                 parser.program();   // chama o método que faz a análise
             } catch (ParseEOFException e) {
                 System.err.println(e.getMessage());
+            } catch (ParseException e) {  // erro fora de qualquer classe (ex.: início inválido)
+                System.out.println(e.getMessage());
+                parser.contParseError++;
             }
             finally {
                 System.out.println(parser.token_source.foundLexError() + " Lexical Errors found");
@@ -155,9 +164,21 @@ SECTION 3 - TOKENS
 ******************/
 TOKEN_MGR_DECLS : {
     int countLexError = 0;
+    int commentStartLine = 0;           // linha onde começou o último comentário /*
+    boolean commentErrorReported = false;
 
     public int foundLexError() {
        return countLexError;
+    }
+
+    // chamado para cada token (COMMON_TOKEN_ACTION): detecta comentário /* não fechado no EOF
+    void CommonTokenAction(Token t) {
+        if (t.kind == EOF && curLexState == multilinecomment && !commentErrorReported) {
+            System.err.println("Line " + commentStartLine +
+                               " - Comment not closed before end of file");
+            countLexError++;
+            commentErrorReported = true;
+        }
     }
 }
 
@@ -173,7 +194,7 @@ SKIP : {
 }
 
 SKIP : {
-    "/*" : multilinecomment
+    "/*" { commentStartLine = input_stream.getBeginLine(); } : multilinecomment
 }
 
 SKIP : {
@@ -222,19 +243,23 @@ TOKEN : {
 
 TOKEN : {
       < int_constant:(  // numeros decimais, octais, hexadecimais ou binarios
-                      (["0"-"9"] (["0"-"9"])* ) |
-                      (["0"-"7"] (["0"-"7"])* ["o", "O"] ) |
-                      (["0"-"9"] (["0"-"7","A"-"F","a"-"f"])* ["h", "H"] ) |
-                      (["0"-"1"] (["0"-"1"])* ["b", "B"])
+                      ((["0"-"9"])+ ) |                                     // 123
+                      ((["0"-"7"])+ ["o", "O"] ) |                           // 17o
+                      (["0"-"9"] (["0"-"9","A"-"F","a"-"f"])* ["h", "H"] ) | // 0FFh
+                      ((["0"-"1"])+ ["b", "B"])                              // 101b
                      ) >
-    | < long_constant:(  // numeros long
-                        (["0"-"9"] (["0"-"9"])*"F")
+    | < long_constant:(  // numeros long: sufixo L
+                        (["0"-"9"])+ ["l", "L"]
                       ) >
-    | < short_constant:(  // numeros short
-                         (["0"-"9"] (["0"-"9"])* )
+    | < short_constant:(  // numeros short: sufixo S
+                         (["0"-"9"])+ ["s", "S"]
                        ) >
-    | < float_constant:(   // numeros com ponto flutuante
-                         (["0"-"9"])+ "." (["0"-"9"])*
+    | < byte_constant:(  // numeros byte: sufixo Y
+                        (["0"-"9"])+ ["y", "Y"]
+                      ) >
+    | < float_constant:(   // numeros com ponto flutuante: 1.5, 1., 1.5F ou 10F
+                         ((["0"-"9"])+ "." (["0"-"9"])* (["f", "F"])?) |
+                         ((["0"-"9"])+ ["f", "F"])
                        ) >
     | < string_constant:   // constante string como "abcd bcda"
                          "\""( ~["\"","\n","\r"])* "\"" >
@@ -309,6 +334,9 @@ SPECIAL_TOKEN : {
       "*",
       "/",
       "%",
+      "&",
+      "|",
+      "^",
       " ",
       "\t",
       "\n",
@@ -320,11 +348,22 @@ SPECIAL_TOKEN : {
                                " - Invalid string found: " + image);
         countLexError++;
    }
-    | <INVALID_CONST:
-        "\"" (~ ["\n","\r","\""])* ["\n","\r"]>
+    | <INVALID_OPERATOR: "&" | "|">  // "&" ou "|" isolados (os operadores são && e ||)
    {
         System.err.println("Line " + input_stream.getEndLine() +
+                               " - Invalid string found: " + image);
+        countLexError++;
+   }
+    | <INVALID_CONST:  // string não fechada: termina em \n ou no fim do arquivo
+        "\"" (~ ["\n","\r","\""])* (["\n","\r"])?>
+   {
+        String s = image.toString();
+        if (s.endsWith("\n") || s.endsWith("\r"))
+            System.err.println("Line " + input_stream.getEndLine() +
                                " - String constant has a \\n: " + image);
+        else
+            System.err.println("Line " + input_stream.getEndLine() +
+                               " - String constant not closed before end of file: " + image);
         countLexError++;
    }
 
@@ -376,7 +415,13 @@ void classbody(RecoverySet g) throws ParseEOFException :
         try {
             <LBRACE>
                 [classlist(f5)]
-                (LOOKAHEAD(3) vardecl(f2) <SEMICOLON>)*
+                // é declaração de variável se, depois do tipo e do nome (e de eventuais []),
+                // vier ";", "," ou "=". Se vier "(", é um método.
+                (LOOKAHEAD(modifiers()
+                           (<INT> | <STRING> | <BYTE> | <SHORT> | <LONG> | <FLOAT> | <IDENT>)
+                           <IDENT> (<LBRACKET> <RBRACKET>)*
+                           (<SEMICOLON> | <COMMA> | <ASSIGN>))
+                    vardecl(f2) <SEMICOLON>)*
                 (constructdecl(f4))*
                 (methoddecl(f3))*
             <RBRACE>
@@ -387,14 +432,12 @@ void classbody(RecoverySet g) throws ParseEOFException :
 
 
 // parte 02 trabalho
-// Criado método com os tipos de acesso
-void accessOperation(RecoverySet g) throws ParseEOFException : {} {
-    // Os qualificadores de acesso devem ser opcionais
-   try{
-        [<PUBLIC> | <PRIVATE> | <PROTECTED>]
-   } catch (ParseException e) {
-        consumeUntil(g, e, "typeOperation");
-   }
+// Qualificadores: FINAL e um qualificador de acesso, em qualquer ordem, ambos opcionais.
+void modifiers() : {} {
+    [
+        <FINAL> [ <PUBLIC> | <PRIVATE> | <PROTECTED> ]
+      | ( <PUBLIC> | <PRIVATE> | <PROTECTED> ) [ <FINAL> ]
+    ]
 }
 
 // parte 02 trabalho
@@ -409,20 +452,22 @@ void typeOperation(RecoverySet g) throws ParseEOFException : {} {
 }
 
 // parte 02 trabalho
-// Add token FINAL
-// Add métodos de acesso e tipagem
-// Add atribuição de valores a variáveis
+// Add qualificadores (FINAL e acesso) e tipagem
+// Add atribuição de valores a variáveis: cada variável pode ter um valor inicial
 void vardecl(RecoverySet g) throws ParseEOFException : {} {
     try{
-        [<FINAL>]   // variavel pode ser ou não FINAL
-        (accessOperation(g) (typeOperation(g) | <IDENT>))
-        <IDENT>
-        (<LBRACKET> <RBRACKET>)*
-        (<COMMA> <IDENT> ( <LBRACKET> <RBRACKET>)* )*
-        [<ASSIGN> factor()]     // Atribuição de valor à uma variável
+        modifiers()
+        (typeOperation(g) | <IDENT>)
+        <IDENT> (<LBRACKET> <RBRACKET>)* [<ASSIGN> varinit()]
+        (<COMMA> <IDENT> (<LBRACKET> <RBRACKET>)* [<ASSIGN> varinit()] )*
     } catch (ParseException e) {
         consumeUntil(g, e, "vardecl");
     }
+}
+
+// Valor inicial de uma variável: expressão ou alocação (new).
+void varinit() throws ParseEOFException : {} {
+    alocexpression(null) | expression(null)
 }
 
 
@@ -438,7 +483,8 @@ void constructdecl(RecoverySet g) throws ParseEOFException : {} {
 // Add métodos de acesso e tipagem
 void methoddecl(RecoverySet g) throws ParseEOFException : {} {
     try {
-        (accessOperation(g) (typeOperation(g) | <IDENT>))
+        modifiers()
+        (typeOperation(g) | <IDENT>)
         (<LBRACKET> <RBRACKET>)*
         <IDENT> methodbody(g)
     } catch (ParseException e) {
@@ -459,14 +505,12 @@ void methodbody(RecoverySet g) throws ParseEOFException :
     }
 
 // Trabalho - parte 02
-// Add métodos de acesso e tipagem
+// Add qualificadores e tipagem. Todos os parâmetros aceitam os mesmos qualificadores.
 void paramlist(RecoverySet g) throws ParseEOFException : {} {
     try {
         [
-            (accessOperation(g) (typeOperation(g) | <IDENT>))
-            <IDENT>
-            (<LBRACKET> <RBRACKET>)*
-            (<COMMA> (typeOperation(g) | <IDENT>) <IDENT> (<LBRACKET> <RBRACKET>)* )*
+            modifiers() (typeOperation(g) | <IDENT>) <IDENT> (<LBRACKET> <RBRACKET>)*
+            (<COMMA> modifiers() (typeOperation(g) | <IDENT>) <IDENT> (<LBRACKET> <RBRACKET>)* )*
         ]
     } catch (ParseException e) {
        consumeUntil(g, e, "paramlist");
@@ -611,43 +655,51 @@ void alocexpression(RecoverySet g) throws ParseEOFException :
               )
     }
 
+/*
+ Precedência dos operadores (da menor para a maior), como em Java:
+     ||   ->  ^   ->  &&   ->  relacionais (< > <= >= == !=)
+     ->  + -   ->  * / %   ->  unários (+ - !)
+*/
 void expression(RecoverySet g) throws ParseEOFException : {} {
     try {
-        numexpr(g) [( <LT> | <GT> | <LE> | <GE> | <EQ> | <NEQ>) numexpr(g)]
+        orexpr()
     } catch (ParseException e) {
        consumeUntil(g, e, "expression");
     }
 }
 
-
 // Trabalho - parte 02
-// Add token STAR, SLASH, REM
-void numexpr(RecoverySet g) throws ParseEOFException : {} {
-    try {
-        logicalOp(g) ((<PLUS> | <MINUS> | <STAR> | <SLASH> | <REM> ) logicalOp(g))*
-    } catch (ParseException e) {
-        consumeUntil(g, e, "numexpr");
-    }
+// Operadores lógicos, cada um com o seu nível de precedência
+void orexpr() throws ParseEOFException : {} {
+    xorexpr() ( <OR> xorexpr() )*
+}
+
+void xorexpr() throws ParseEOFException : {} {
+    andexpr() ( <XOR> andexpr() )*
+}
+
+void andexpr() throws ParseEOFException : {} {
+    relexpr() ( <AND> relexpr() )*
+}
+
+void relexpr() throws ParseEOFException : {} {
+    numexpr() [( <LT> | <GT> | <LE> | <GE> | <EQ> | <NEQ>) numexpr()]
+}
+
+void numexpr() throws ParseEOFException : {} {
+    term() ((<PLUS> | <MINUS>) term())*
 }
 
 // Trabalho - parte 02
-// Criado novo método
-void logicalOp(RecoverySet g) throws ParseEOFException : {} {
-    try {
-        unaryexpr(g) (( <OR> | <AND> | <XOR> ) unaryexpr(g))*
-    } catch (ParseException e) {
-        consumeUntil(g, e, "logicalOp");
-    }
+// Add token STAR, SLASH, REM (com precedência maior que + e -)
+void term() throws ParseEOFException : {} {
+    unaryexpr() ((<STAR> | <SLASH> | <REM>) unaryexpr())*
 }
 
 // Trabalho - parte 02
 // Add token NOT
-void unaryexpr(RecoverySet g) throws ParseEOFException : {} {
-    try {
-        [(<PLUS> | <MINUS> | <NOT>)] factor()
-    } catch (ParseException e) {
-        consumeUntil(g, e, "unaryexpr");
-    }
+void unaryexpr() throws ParseEOFException : {} {
+    [(<PLUS> | <MINUS> | <NOT>)] factor()
 }
 
 
@@ -658,6 +710,7 @@ void factor() throws ParseEOFException : {} {
         | <string_constant>
         | <long_constant>
         | <short_constant>
+        | <byte_constant>
         | <float_constant>
         | <null_constant>
         | lvalue(null)
