@@ -52,7 +52,7 @@ run_part() {
         elif [ ! -f "$expected" ]; then
             echo "FAIL  $part/$input: falta $expected (rode com --update)"
             failed=$((failed + 1))
-        elif diff -u "$expected" "$actual" > "$BUILD/diff.txt"; then
+        elif diff -u --strip-trailing-cr "$expected" "$actual" > "$BUILD/diff.txt"; then
             echo "ok    $part/$input"
             passed=$((passed + 1))
         else
