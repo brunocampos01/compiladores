@@ -1,4 +1,4 @@
-# Relatório Árvore Sintático X+++
+# Relatório Árvore Sintática X+++
 
 ## Equipe
 14104255 - Bruno Aurélio Rôzza de Moura Campos<br/>
@@ -6,7 +6,7 @@
 14101383 - Laís Ferrigo Perazzolo<br/>
 14101398 - Thary Correia<br/>
 
-## Papeis no Desenvolvimento
+## Papéis no Desenvolvimento
 Houve 1 encontro com **todos** os membros participando do desenvolvimento da terceira parte do trabalho.
 
 
@@ -200,7 +200,7 @@ public class ShortConstNode extends ExpreNode {
 
 #### langX+++.jj
 - Arquivo baseado no livro _Como Construir um Compilador:  utilizando ferramenta Java_, cap 07
-- Foi removido as funções de tipagem e acesso e inserido os tokens dentro das funções.
+- Foram removidas as funções de tipagem e acesso e inserido os tokens dentro das funções.
 
 ```java
 // adicionado tokens de: tipagem de variável, tipo de acesso, atribuição e o token final
@@ -379,17 +379,19 @@ ExpreNode factor() throws ParseEOFException : {
 
 ### Comandos utilizados
 ```bash
-sudo apt install javacc
+sudo apt install javacc   # ou baixe o JavaCC 7.0.10
 ```
 
 - Geração do parser 
 ```bash
-javacc parser/langX+++.jj
+javacc -GRAMMAR_ENCODING=UTF-8 "parser/langX+++.jj"
+# no Windows, para gerar os arquivos em UTF-8:
+# java -Dfile.encoding=UTF-8 -cp javacc.jar javacc -GRAMMAR_ENCODING=UTF-8 "parser/langX+++.jj"
 ```
 
 - Geração dos arquivos `.class` 
 ```bash
-javac parser/langX.java
+javac -encoding UTF-8 parser/langX.java
 ```
 
 - Testes
@@ -411,6 +413,34 @@ java parser.langX -print_tree testes_e_logs/bintree.x
 ```
 
 #### Notas
-- O arquivo `langX+++.jj` foi identado com 4 espaços,
+- O arquivo `langX+++.jj` foi indentado com 4 espaços,
 - Todo o trabalho foi versionado usando a ferramenta git
-- Encoding dos arquivos: US-ASCII
+- Encoding dos arquivos: UTF-8
+
+## Correções posteriores
+Os trechos acima são a versão original da entrega. Correções feitas depois
+(veja `parser/langX+++.jj` e `syntacticTree/` para o código atual):
+
+- Precedência dos operadores corrigida (da menor para a maior): `||`, `^`, `&&`, relacionais,
+  `+ -`, `* / %`, unários. Antes `1 + 2 * 3` era lido como `(1 + 2) * 3` e
+  `a < b && c < d` dava erro sintático.
+- Métodos com qualificador (`public int f()`) eram confundidos com variáveis quando a classe não
+  tinha construtor: o `LOOKAHEAD(3)` foi trocado por um lookahead sintático.
+- Cada variável de uma declaração pode ter valor inicial (expressão ou `new`):
+  `int a[] = new int[3], b = 1 * 2, c;`.
+- `final` e o qualificador de acesso podem vir em qualquer ordem (`public final int x;`),
+  e todos os parâmetros aceitam os mesmos qualificadores.
+- Conjuntos `First` da recuperação de erros incluem os novos tipos e qualificadores.
+- Arquivo que não começa com `class` gera erro sintático em vez de uma exceção não tratada.
+- Na árvore: `+ -` geram `AddNode`, `* / %` geram `MultNode` e `&& || ^` geram o novo
+  `LogicalNode` (antes `*` virava `AddNode` e `&&` virava `MultNode`).
+- A primeira variável de uma declaração voltou a aceitar dimensões (`int a[];` dava erro).
+- O valor inicial de uma variável fica na árvore (`VarNode.init`, impresso como `x = N`).
+- Literais `byte` (`7Y`) agora geram `ByteConstNode`.
+- Literais numéricos: `short_constant` era idêntico ao inteiro decimal e nunca era reconhecido;
+  `long` usava o sufixo `F` (de float); hexadecimais não aceitavam os dígitos 8 e 9; não havia literal `byte`.
+  Agora: `10L` (long), `3S` (short), `7Y` (byte), `1.5`/`2.5F`/`10F` (float), `0FFh`/`19h` (hexa).
+- `&` e `|` isolados são erros léxicos, sem engolir o operador vizinho (`a &&& b` = `a && b` + erro em `&`).
+- Comentário `/*` sem fechamento e string sem fechamento no fim do arquivo agora geram erro léxico.
+- `java parser.langX` sem argumentos mostra o uso em vez de lançar `ArrayIndexOutOfBoundsException`.
+- Saídas esperadas dos testes em `testes_e_logs/expected/`; rode `./run_tests.sh` na raiz.

@@ -6,13 +6,13 @@
 14101383 - Laís Ferrigo Perazzolo<br/>
 14101398 - Thary Correia<br/>
 
-## Papeís no Desenvolvimento
+## Papéis no Desenvolvimento
 
 Houve 3 encontros com **todos** os membros participando do desenvolvimento da primeira parte do trabalho.
 
 ## Especificação léxica da linguagem utilizada como arquivo de entrada da ferramenta javacc
 
-Foi utilizado a referência do livro "Como Construir um Compilador ", no Capı́tulo 3, Delamaro (2004) para obter a especificação léxica da linguagem. Em seguida, foi implementado as seguintes extensões:
+Foi utilizada a referência do livro "Como Construir um Compilador ", no Capı́tulo 3, Delamaro (2004) para obter a especificação léxica da linguagem. Em seguida, foram implementadas as seguintes extensões:
 
 • Operadores lógicos AND, OR, XOR e NOT;<br/>
 • Novos tipos de variáveis e literais: BYTE, SHORT, LONG e FLOAT, além dos já existentes;<br/>
@@ -334,26 +334,42 @@ Token t;
 
 #### Comandos utilizados
 ```bash
-sudo apt install javacc
+sudo apt install javacc   # ou baixe o JavaCC 7.0.10
 ```
 
 - Generate parser 
 ```bash
-javacc langX++.jj
+javacc -GRAMMAR_ENCODING=UTF-8 "parser/langX+++.jj"
+# no Windows, para gerar os arquivos em UTF-8:
+# java -Dfile.encoding=UTF-8 -cp javacc.jar javacc -GRAMMAR_ENCODING=UTF-8 "parser/langX+++.jj"
 ```
 
 - Generate .class 
 ```bash
-javac parser/langX.java
+javac -encoding UTF-8 parser/langX.java
 ```
 
 - Testes
 ```bash
  java parser.langX -short testes_e_logs/teste_lexico.x
- java parser.langX -short testes_e_logs/teste_com_erro_lexico.x
+ java parser.langX -short testes_e_logs/teste_lexico_com_erro.x
 ```
 
 #### Notas
 
 - Todo o trabalho foi versionado usando a ferramenta git
-- Encoding dos arquivos: US-ASCII
+- Encoding dos arquivos: UTF-8
+
+## Correções posteriores
+O trecho do `.jj` acima é a versão original da entrega. Correções feitas depois
+(veja `parser/langX+++.jj` para o código atual):
+
+- Literais numéricos: `short_constant` era idêntico ao inteiro decimal e nunca era reconhecido;
+  `long` usava o sufixo `F` (de float); hexadecimais não aceitavam os dígitos 8 e 9; não havia literal `byte`.
+  Agora: `10L` (long), `3S` (short), `7Y` (byte), `1.5`/`2.5F`/`10F` (float), `0FFh`/`19h` (hexa).
+- `&` e `|` isolados são erros léxicos, sem engolir o operador vizinho (`a &&& b` = `a && b` + erro em `&`).
+- Comentário `/*` sem fechamento e string sem fechamento no fim do arquivo agora geram erro léxico.
+- `java parser.langX` sem argumentos mostra o uso em vez de lançar `ArrayIndexOutOfBoundsException`.
+- No modo sem `-short`, o tipo impresso era o do token seguinte (`t.kind` em vez de `st.kind`).
+- O token logo após um erro léxico não era impresso (ex.: em `b?yte`, o `yte` sumia da saída).
+- Saídas esperadas dos testes em `testes_e_logs/expected/`; rode `./run_tests.sh` na raiz.
