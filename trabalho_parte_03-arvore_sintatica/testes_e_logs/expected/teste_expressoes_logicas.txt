@@ -1,0 +1,187 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_expressoes_logicas.x . . .
+0 Lexical Errors found
+0 Syntactic Errors found
+
+1: ListNode (ClassDeclNode)  ===> 2 null
+2: ClassDeclNode ===> TesteExpressoesLogicas null 3
+3: ClassBodyNode ===> null 4 60 76
+4: ListNode (VarDeclNode) ===> 5 8
+5: VarDeclNode ===> byte 6
+6: ListNode (VarNode) ===> 7 null
+7: VarNode ===> outMethodByte 
+8: ListNode (VarDeclNode) ===> 9 12
+9: VarDeclNode ===> short 10
+10: ListNode (VarNode) ===> 11 null
+11: VarNode ===> outMethodShort 
+12: ListNode (VarDeclNode) ===> 13 16
+13: VarDeclNode ===> long 14
+14: ListNode (VarNode) ===> 15 null
+15: VarNode ===> outMethodLong 
+16: ListNode (VarDeclNode) ===> 17 20
+17: VarDeclNode ===> float 18
+18: ListNode (VarNode) ===> 19 null
+19: VarNode ===> outMethodFloat 
+20: ListNode (VarDeclNode) ===> 21 24
+21: VarDeclNode ===> float 22
+22: ListNode (VarNode) ===> 23 null
+23: VarNode ===> withoutFinal 
+24: ListNode (VarDeclNode) ===> 25 28
+25: VarDeclNode ===> float 26
+26: ListNode (VarNode) ===> 27 null
+27: VarNode ===> withFinal 
+28: ListNode (VarDeclNode) ===> 29 34
+29: VarDeclNode ===> int 30
+30: ListNode (VarNode) ===> 31 32
+31: VarNode ===> a 
+32: ListNode (VarNode) ===> 33 null
+33: VarNode ===> b 
+34: ListNode (VarDeclNode) ===> 35 39
+35: VarDeclNode ===> float 36
+36: ListNode (VarNode) ===> 37 null
+37: VarNode ===> startedVariable = 38
+38: FloatConstNode ===> 1.0
+39: ListNode (VarDeclNode) ===> 40 44
+40: VarDeclNode ===> string 41
+41: ListNode (VarNode) ===> 42 null
+42: VarNode ===> literal = 43
+43: StringConstNode ===> "dez garantido"
+44: ListNode (VarDeclNode) ===> 45 48
+45: VarDeclNode ===> byte 46
+46: ListNode (VarNode) ===> 47 null
+47: VarNode ===> variablePublic 
+48: ListNode (VarDeclNode) ===> 49 52
+49: VarDeclNode ===> short 50
+50: ListNode (VarNode) ===> 51 null
+51: VarNode ===> variableProtected 
+52: ListNode (VarDeclNode) ===> 53 56
+53: VarDeclNode ===> long 54
+54: ListNode (VarNode) ===> 55 null
+55: VarNode ===> variablePrivate 
+56: ListNode (VarDeclNode) ===> 57 null
+57: VarDeclNode ===> float 58
+58: ListNode (VarNode) ===> 59 null
+59: VarNode ===> variablePrivateAndFinal 
+60: ListNode (ConstructDeclNode) ===> 61 null
+61: ConstructDeclNode ===> 62
+62: MethodBodyNode ===> 63 67
+63: ListNode (VarDeclNode) ===> 64 null
+64: VarDeclNode ===> int 65
+65: ListNode (VarNode) ===> 66 null
+66: VarNode ===> t 
+67: BlockNode ===> 68
+68: ListNode (StatementNode) ===> 69 72
+69: SuperNode ===> 70
+70: ListNode (ExpreNode) ===> 71 null
+71: VarNode ===> t 
+72: ListNode (StatementNode) ===> 73 null
+73: AtribNode ===> 74 75
+74: VarNode ===> k 
+75: VarNode ===> t 
+76: ListNode (MethodDeclNode) ===> 77 90
+77: MethodDeclNode ===> void start 78
+78: MethodBodyNode ===> null 79
+79: BlockNode ===> 80
+80: ListNode (StatementNode) ===> 81 84
+81: VarDeclNode ===> SClass 82
+82: ListNode (VarNode) ===> 83 null
+83: VarNode ===> x 
+84: ListNode (StatementNode) ===> 85 null
+85: AtribNode ===> 86 87
+86: VarNode ===> x 
+87: NewObjectNode ===> SClass 88
+88: ListNode (ExpreNode) ===> 89 null
+89: IntConstNode ===> 10
+90: ListNode (MethodDeclNode) ===> 91 114
+91: MethodDeclNode ===> int imprimeIteracao 92
+92: MethodBodyNode ===> 93 97
+93: ListNode (VarDeclNode) ===> 94 null
+94: VarDeclNode ===> string 95
+95: ListNode (VarNode) ===> 96 null
+96: VarNode ===> i 
+97: BlockNode ===> 98
+98: ListNode (StatementNode) ===> 99 111
+99: IfNode ===> 100 107 null
+100: LogicalNode ===> 101 || 104
+101: RelationalNode ===> 102 > 103
+102: VarNode ===> i 
+103: IntConstNode ===> 10
+104: RelationalNode ===> 105 < 106
+105: VarNode ===> i 
+106: IntConstNode ===> 50
+107: BlockNode ===> 108
+108: ListNode (StatementNode) ===> 109 null
+109: PrintNode ===> 110
+110: VarNode ===> i 
+111: ListNode (StatementNode) ===> 112 null
+112: ReturnNode ===> 113
+113: VarNode ===> i 
+114: ListNode (MethodDeclNode) ===> 115 138
+115: MethodDeclNode ===> int imprimeIteracao 116
+116: MethodBodyNode ===> 117 121
+117: ListNode (VarDeclNode) ===> 118 null
+118: VarDeclNode ===> int 119
+119: ListNode (VarNode) ===> 120 null
+120: VarNode ===> i 
+121: BlockNode ===> 122
+122: ListNode (StatementNode) ===> 123 135
+123: IfNode ===> 124 131 null
+124: LogicalNode ===> 125 && 128
+125: RelationalNode ===> 126 > 127
+126: VarNode ===> a 
+127: IntConstNode ===> 10
+128: RelationalNode ===> 129 < 130
+129: VarNode ===> b 
+130: IntConstNode ===> 50
+131: BlockNode ===> 132
+132: ListNode (StatementNode) ===> 133 null
+133: PrintNode ===> 134
+134: VarNode ===> i 
+135: ListNode (StatementNode) ===> 136 null
+136: ReturnNode ===> 137
+137: VarNode ===> i 
+138: ListNode (MethodDeclNode) ===> 139 157
+139: MethodDeclNode ===> int compara 140
+140: MethodBodyNode ===> 141 145
+141: ListNode (VarDeclNode) ===> 142 null
+142: VarDeclNode ===> long 143
+143: ListNode (VarNode) ===> 144 null
+144: VarNode ===> a 
+145: BlockNode ===> 146
+146: ListNode (StatementNode) ===> 147 154
+147: IfNode ===> 148 150 null
+148: UnaryNode ===> ! 149
+149: VarNode ===> a 
+150: BlockNode ===> 151
+151: ListNode (StatementNode) ===> 152 null
+152: ReturnNode ===> 153
+153: IntConstNode ===> 1
+154: ListNode (StatementNode) ===> 155 null
+155: ReturnNode ===> 156
+156: IntConstNode ===> 0
+157: ListNode (MethodDeclNode) ===> 158 null
+158: MethodDeclNode ===> void testaXor 159
+159: MethodBodyNode ===> null 160
+160: BlockNode ===> 161
+161: ListNode (StatementNode) ===> 162 167
+162: AtribNode ===> 163 164
+163: VarNode ===> a 
+164: LogicalNode ===> 165 ^ 166
+165: VarNode ===> a 
+166: VarNode ===> b 
+167: ListNode (StatementNode) ===> 168 173
+168: AtribNode ===> 169 170
+169: VarNode ===> b 
+170: LogicalNode ===> 171 ^ 172
+171: VarNode ===> b 
+172: VarNode ===> a 
+173: ListNode (StatementNode) ===> 174 178
+174: PrintNode ===> 175
+175: AddNode ===> 176 + 177
+176: StringConstNode ===> "a = "
+177: VarNode ===> a 
+178: ListNode (StatementNode) ===> 179 null
+179: PrintNode ===> 180
+180: AddNode ===> 181 + 182
+181: StringConstNode ===> "b = "
+182: VarNode ===> b 

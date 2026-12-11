@@ -1,0 +1,9 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_comentario_nao_fechado.x . . .
+class  class 13
+A  <IDENT> 41
+{  { 46
+}  } 47
+Line 3 - Comment not closed before end of file
+  <EOF> 0
+1 Lexical Errors found

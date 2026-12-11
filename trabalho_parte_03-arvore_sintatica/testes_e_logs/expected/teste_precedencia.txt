@@ -1,0 +1,79 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_precedencia.x . . .
+0 Lexical Errors found
+0 Syntactic Errors found
+
+1: ListNode (ClassDeclNode)  ===> 2 null
+2: ClassDeclNode ===> TestePrecedencia null 3
+3: ClassBodyNode ===> null 4 null 17
+4: ListNode (VarDeclNode) ===> 5 null
+5: VarDeclNode ===> int 6
+6: ListNode (VarNode) ===> 7 null
+7: VarNode ===> x = 8
+8: AddNode ===> 9 - 14
+9: AddNode ===> 10 + 11
+10: IntConstNode ===> 1
+11: MultNode ===> 12 * 13
+12: IntConstNode ===> 2
+13: IntConstNode ===> 3
+14: MultNode ===> 15 % 16
+15: IntConstNode ===> 4
+16: IntConstNode ===> 2
+17: ListNode (MethodDeclNode) ===> 18 null
+18: MethodDeclNode ===> void testa 19
+19: MethodBodyNode ===> 20 44
+20: ListNode (VarDeclNode) ===> 21 24
+21: VarDeclNode ===> int 22
+22: ListNode (VarNode) ===> 23 null
+23: VarNode ===> a 
+24: ListNode (VarDeclNode) ===> 25 28
+25: VarDeclNode ===> int 26
+26: ListNode (VarNode) ===> 27 null
+27: VarNode ===> b 
+28: ListNode (VarDeclNode) ===> 29 32
+29: VarDeclNode ===> int 30
+30: ListNode (VarNode) ===> 31 null
+31: VarNode ===> c 
+32: ListNode (VarDeclNode) ===> 33 36
+33: VarDeclNode ===> int 34
+34: ListNode (VarNode) ===> 35 null
+35: VarNode ===> d 
+36: ListNode (VarDeclNode) ===> 37 40
+37: VarDeclNode ===> int 38
+38: ListNode (VarNode) ===> 39 null
+39: VarNode ===> e 
+40: ListNode (VarDeclNode) ===> 41 null
+41: VarDeclNode ===> int 42
+42: ListNode (VarNode) ===> 43 null
+43: VarNode ===> f 
+44: BlockNode ===> 45
+45: ListNode (StatementNode) ===> 46 66
+46: IfNode ===> 47 59 null
+47: LogicalNode ===> 48 || 55
+48: LogicalNode ===> 49 && 52
+49: RelationalNode ===> 50 < 51
+50: VarNode ===> a 
+51: VarNode ===> b 
+52: RelationalNode ===> 53 < 54
+53: VarNode ===> c 
+54: VarNode ===> d 
+55: LogicalNode ===> 56 ^ 58
+56: UnaryNode ===> ! 57
+57: VarNode ===> e 
+58: VarNode ===> f 
+59: AtribNode ===> 60 61
+60: VarNode ===> x 
+61: MultNode ===> 62 * 65
+62: AddNode ===> 63 + 64
+63: IntConstNode ===> 1
+64: IntConstNode ===> 2
+65: IntConstNode ===> 3
+66: ListNode (StatementNode) ===> 67 null
+67: PrintNode ===> 68
+68: AddNode ===> 69 + 72
+69: MultNode ===> 70 / 71
+70: VarNode ===> a 
+71: VarNode ===> b 
+72: MultNode ===> 73 * 74
+73: VarNode ===> c 
+74: VarNode ===> d 

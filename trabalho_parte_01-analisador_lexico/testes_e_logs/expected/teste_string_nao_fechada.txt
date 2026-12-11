@@ -1,0 +1,12 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_string_nao_fechada.x . . .
+class  class 13
+A  <IDENT> 41
+{  { 46
+string  string 24
+s  <IDENT> 41
+=  = 53
+Line 2 - String constant not closed before end of file: "abc
+"abc  <INVALID_CONST> 71
+  <EOF> 0
+1 Lexical Errors found

@@ -1,0 +1,56 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_literais.x . . .
+0 Lexical Errors found
+0 Syntactic Errors found
+
+1: ListNode (ClassDeclNode)  ===> 2 null
+2: ClassDeclNode ===> TesteLiterais null 3
+3: ClassBodyNode ===> null null null 4
+4: ListNode (MethodDeclNode) ===> 5 null
+5: MethodDeclNode ===> void literais 6
+6: MethodBodyNode ===> null 7
+7: BlockNode ===> 8
+8: ListNode (StatementNode) ===> 9 12
+9: AtribNode ===> 10 11
+10: VarNode ===> a 
+11: IntConstNode ===> 10
+12: ListNode (StatementNode) ===> 13 16
+13: AtribNode ===> 14 15
+14: VarNode ===> b 
+15: IntConstNode ===> 17o
+16: ListNode (StatementNode) ===> 17 20
+17: AtribNode ===> 18 19
+18: VarNode ===> c 
+19: IntConstNode ===> 0FFh
+20: ListNode (StatementNode) ===> 21 24
+21: AtribNode ===> 22 23
+22: VarNode ===> d 
+23: IntConstNode ===> 19h
+24: ListNode (StatementNode) ===> 25 28
+25: AtribNode ===> 26 27
+26: VarNode ===> e 
+27: IntConstNode ===> 101b
+28: ListNode (StatementNode) ===> 29 32
+29: AtribNode ===> 30 31
+30: VarNode ===> f 
+31: LongConstNode ===> 10L
+32: ListNode (StatementNode) ===> 33 36
+33: AtribNode ===> 34 35
+34: VarNode ===> g 
+35: ShortConstNode ===> 3S
+36: ListNode (StatementNode) ===> 37 40
+37: AtribNode ===> 38 39
+38: VarNode ===> h 
+39: ByteConstNode ===> 7Y
+40: ListNode (StatementNode) ===> 41 44
+41: AtribNode ===> 42 43
+42: VarNode ===> i 
+43: FloatConstNode ===> 1.5
+44: ListNode (StatementNode) ===> 45 48
+45: AtribNode ===> 46 47
+46: VarNode ===> j 
+47: FloatConstNode ===> 2.5F
+48: ListNode (StatementNode) ===> 49 null
+49: AtribNode ===> 50 51
+50: VarNode ===> k 
+51: FloatConstNode ===> 10F

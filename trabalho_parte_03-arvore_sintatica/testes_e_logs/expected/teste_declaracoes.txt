@@ -1,0 +1,73 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_declaracoes.x . . .
+0 Lexical Errors found
+0 Syntactic Errors found
+
+1: ListNode (ClassDeclNode)  ===> 2 null
+2: ClassDeclNode ===> TesteDeclaracoes null 3
+3: ClassBodyNode ===> null 4 null 31
+4: ListNode (VarDeclNode) ===> 5 18
+5: VarDeclNode ===> int 6
+6: ListNode (VarNode) ===> 7 11
+7: VarNode ===> a [1] = 8
+8: NewArrayNode ===> int 9
+9: ListNode (ExpreNode) ===> 10 null
+10: IntConstNode ===> 3
+11: ListNode (VarNode) ===> 12 16
+12: VarNode ===> b = 13
+13: MultNode ===> 14 * 15
+14: IntConstNode ===> 1
+15: IntConstNode ===> 2
+16: ListNode (VarNode) ===> 17 null
+17: VarNode ===> c 
+18: ListNode (VarDeclNode) ===> 19 22
+19: VarDeclNode ===> int 20
+20: ListNode (VarNode) ===> 21 null
+21: VarNode ===> d 
+22: ListNode (VarDeclNode) ===> 23 27
+23: VarDeclNode ===> string 24
+24: ListNode (VarNode) ===> 25 null
+25: VarNode ===> e = 26
+26: StringConstNode ===> "texto"
+27: ListNode (VarDeclNode) ===> 28 null
+28: VarDeclNode ===> int 29
+29: ListNode (VarNode) ===> 30 null
+30: VarNode ===> m [2]
+31: ListNode (MethodDeclNode) ===> 32 62
+32: MethodDeclNode ===> int metodo 33
+33: MethodBodyNode ===> 34 42
+34: ListNode (VarDeclNode) ===> 35 38
+35: VarDeclNode ===> int 36
+36: ListNode (VarNode) ===> 37 null
+37: VarNode ===> p 
+38: ListNode (VarDeclNode) ===> 39 null
+39: VarDeclNode ===> int 40
+40: ListNode (VarNode) ===> 41 null
+41: VarNode ===> q [1]
+42: BlockNode ===> 43
+43: ListNode (StatementNode) ===> 44 47
+44: VarDeclNode ===> int 45
+45: ListNode (VarNode) ===> 46 null
+46: VarNode ===> v [1]
+47: ListNode (StatementNode) ===> 48 59
+48: VarDeclNode ===> int 49
+49: ListNode (VarNode) ===> 50 54
+50: VarNode ===> w = 51
+51: AddNode ===> 52 + 53
+52: VarNode ===> p 
+53: IntConstNode ===> 1
+54: ListNode (VarNode) ===> 55 null
+55: VarNode ===> z = 56
+56: IndexNode ===> 57 58
+57: VarNode ===> q 
+58: IntConstNode ===> 0
+59: ListNode (StatementNode) ===> 60 null
+60: ReturnNode ===> 61
+61: VarNode ===> w 
+62: ListNode (MethodDeclNode) ===> 63 null
+63: MethodDeclNode ===> int [1] outro 64
+64: MethodBodyNode ===> null 65
+65: BlockNode ===> 66
+66: ListNode (StatementNode) ===> 67 null
+67: ReturnNode ===> 68
+68: NullConstNode ===> null

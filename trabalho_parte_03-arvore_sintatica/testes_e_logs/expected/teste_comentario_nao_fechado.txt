@@ -1,0 +1,5 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_comentario_nao_fechado.x . . .
+Line 3 - Comment not closed before end of file
+1 Lexical Errors found
+0 Syntactic Errors found

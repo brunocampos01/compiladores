@@ -1,0 +1,9 @@
+X+++ Compiler - Version 1.0
+Reading from file testes_e_logs/teste_inicio_invalido.x . . .
+Encountered " "int" "int "" at line 1, column 1.
+Was expecting one of:
+    <EOF> 
+    "class" ...
+    
+0 Lexical Errors found
+1 Syntactic Errors found
